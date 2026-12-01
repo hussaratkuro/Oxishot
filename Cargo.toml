@@ -1,0 +1,32 @@
+[package]
+name = "oxishot"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Screenshots and annotations for Hyprland that follow the HyDE wallbash theme"
+
+[dependencies]
+ab_glyph = "0.2.32"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+eframe = "0.37.0"
+epaint_default_fonts = "0.37.0"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+raw-window-handle = "0.6"
+rfd = "0.18"
+serde_json = "1.0.154"
+tiny-skia = "0.11.4"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["event", "time", "fs", "mm"] }
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+wl-clipboard-rs = "0.9.5"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
