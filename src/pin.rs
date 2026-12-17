@@ -32,6 +32,7 @@ pub fn run(path: PathBuf) -> Result<(), String> {
     let pal = Watcher::new().palette;
     eframe::run_native("oxishot-pin", options, Box::new(move |cc| {
         pal.apply(&cc.egui_ctx);
+        crate::font::install(&cc.egui_ctx);
         Ok(Box::new(Pin { img, tex: None, size, placed: None, tries: 0, msg: None, pal }))
     }))
     .map_err(|e| e.to_string())

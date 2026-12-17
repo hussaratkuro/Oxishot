@@ -1,13 +1,35 @@
 //! Text drawn into pixels without a window: the size labels on the frozen
-//! screen and text annotations in exported pictures. The fonts are egui's
-//! own, so the editor shows text as it's exported.
+//! screen and text annotations in exported pictures. Labels use the desktop's
+//! font; annotations keep egui's own in the editor and in the export, so a
+//! picture looks the same whatever the theme is.
 
 use ab_glyph::{Font, FontRef, PxScale, ScaleFont, point};
+use eframe::egui::{Context, FontDefinitions, FontFamily, FontId};
 use std::sync::OnceLock;
+
+/// The window's fonts: the desktop's, and "note" for annotations.
+pub fn install(ctx: &Context) {
+    let mut f = FontDefinitions::default();
+    let own = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    f.families.insert(FontFamily::Name("note".into()), own);
+    crate::sysfont::install(ctx, f);
+}
+
+pub fn note(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("note".into()))
+}
 
 pub fn ui() -> &'static FontRef<'static> {
     static F: OnceLock<FontRef<'static>> = OnceLock::new();
-    F.get_or_init(|| FontRef::try_from_slice(epaint_default_fonts::HACK_REGULAR).expect("bundled font"))
+    F.get_or_init(|| {
+        system().filter(|f| "0123456789×".chars().all(|c| f.glyph_id(c).0 != 0)).unwrap_or_else(|| FontRef::try_from_slice(epaint_default_fonts::HACK_REGULAR).expect("bundled font"))
+    })
+}
+
+fn system() -> Option<FontRef<'static>> {
+    let f = crate::sysfont::with(&FontDefinitions::default(), &crate::sysfont::names());
+    let face = f.font_data.get("system")?;
+    FontRef::try_from_slice_and_index(Box::leak(face.bytes().to_vec().into_boxed_slice()), face.index).ok()
 }
 
 pub fn text() -> &'static FontRef<'static> {

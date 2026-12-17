@@ -23,6 +23,7 @@ pub fn run() -> Result<(), String> {
     eframe::run_native("oxishot", options, Box::new(|cc| {
         let pal = Watcher::new().palette;
         pal.apply(&cc.egui_ctx);
+        crate::font::install(&cc.egui_ctx);
         Ok(Box::new(Launcher { pal, delay: 0, cursor: false, edit: true }))
     }))
     .map_err(|e| e.to_string())

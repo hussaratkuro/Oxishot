@@ -5,7 +5,7 @@
 use crate::ann::{self, Ann, Shape, Tool};
 use crate::pen::{self, Pen, Phase};
 use crate::theme::{Palette, Watcher};
-use eframe::egui::{self, Color32, CornerRadius, FontId, Key, Margin, Mesh, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui, Vec2, epaint, pos2, vec2};
+use eframe::egui::{self, Color32, CornerRadius, Key, Margin, Mesh, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui, Vec2, epaint, pos2, vec2};
 use image::RgbaImage;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -92,6 +92,7 @@ impl Editor {
         let watcher = Watcher::new();
         let pal = watcher.palette;
         pal.apply(&cc.egui_ctx);
+        crate::font::install(&cc.egui_ctx);
         let labels = vec![tab_label(&base)];
         let inbox = if shot.is_none() { crate::tabs::listen(&cc.egui_ctx) } else { None };
         let mut ed = Self {
@@ -513,7 +514,7 @@ fn paint_ann(p: &Painter, anns: &[Ann], i: usize, a: &Ann, map: Map, ppp: f32, p
 fn text_lines(p: &Painter, t: &str, at: Pos2, size: f32, c: Color32, map: Map) {
     let lh = crate::font::line_height(crate::font::text(), size);
     for (k, line) in t.split('\n').enumerate() {
-        p.text(map.screen(at + vec2(0.0, k as f32 * lh)), egui::Align2::LEFT_TOP, line, FontId::proportional(size * map.z), c);
+        p.text(map.screen(at + vec2(0.0, k as f32 * lh)), egui::Align2::LEFT_TOP, line, crate::font::note(size * map.z), c);
     }
 }
 
@@ -1115,7 +1116,7 @@ impl Editor {
             self.editing = None;
             return;
         };
-        let font = FontId::proportional(a.width * map.z);
+        let font = crate::font::note(a.width * map.z);
         let out = egui::Area::new(egui::Id::unique("text-edit")).fixed_pos(map.screen(a.a)).order(egui::Order::Foreground).show(ctx, |ui| {
             let te = egui::TextEdit::multiline(text).font(font).text_color(col(a.color)).frame(egui::Frame::NONE).background_color(Color32::TRANSPARENT).desired_rows(1).desired_width((a.text_size().x * map.z + a.width * map.z * 2.0).max(40.0)).hint_text("Type here");
             let r = ui.add(te);

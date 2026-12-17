@@ -12,6 +12,7 @@ mod launcher;
 mod output;
 mod pen;
 mod pin;
+mod sysfont;
 mod tabs;
 mod theme;
 mod wl;
