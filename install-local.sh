@@ -50,4 +50,4 @@ if command -v update-desktop-database >/dev/null 2>&1; then
 fi
 
 echo "Installed $name in $HOME/.local/bin (rofi lists it as \"Oxishot\")"
-echo "Key bindings for Hyprland are in README.md"
+echo "Bind a key to it, for example: oxishot region --copy --save"
